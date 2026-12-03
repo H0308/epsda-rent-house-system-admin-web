@@ -1,0 +1,1027 @@
+// 现代简约风界面（苹果设计语言）
+// 所有规则挂在 html[data-ui='apple'] 下，关闭开关时完全回退到原有样式（默认扁平风）。
+// 使用 data-ui 属性而非 class，因为主题切换会整体覆盖 html 的 class。
+
+// 近似临界阻尼弹簧的缓动：快速响应、无回弹，用于大多数界面过渡
+$apple-ease: cubic-bezier(0.32, 0.72, 0, 1);
+$apple-radius-capsule: 980px;
+
+// 生成 Element Plus 语义色的浅色/深色派生变量，保证 plain、light 等变体与主色一致
+@mixin el-palette($name, $color, $mix) {
+  --el-color-#{$name}: #{$color} !important;
+
+  @each $i in 1, 2, 3, 4, 5, 6, 7, 8, 9 {
+    $weight: 100 - $i * 10;
+    --el-color-#{$name}-light-#{$i}: color-mix(in srgb, #{$color} #{$weight}%, #{$mix}) !important;
+  }
+
+  --el-color-#{$name}-dark-2: color-mix(in srgb, #{$color} 80%, #000) !important;
+}
+
+// ==================== 界面风格切换过渡 ====================
+// 覆盖主题切换的圆形扩散动画，改为新画面淡入（旧画面保持不透明，避免中途露出底色）
+html.ui-switching {
+  &::view-transition-old(root) {
+    z-index: 1 !important;
+    animation: none !important;
+  }
+
+  &::view-transition-new(root) {
+    z-index: 2 !important;
+    animation: apple-ui-fade-in 0.32s ease both !important;
+  }
+}
+
+@keyframes apple-ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// ==================== 设计令牌：浅色 ====================
+html[data-ui='apple'] {
+  // 字体：优先系统字体，自带光学尺寸与字距表
+  --apple-font:
+    -apple-system, blinkmacsystemfont, 'SF Pro Text', 'SF Pro Display', 'PingFang SC',
+    'Hiragino Sans GB', 'Helvetica Neue', 'Microsoft YaHei', system-ui, sans-serif;
+
+  // 系统色
+  --apple-blue: #0071e3;
+  --apple-green: #34c759;
+  --apple-red: #ff3b30;
+  --apple-orange: #ff9500;
+  --apple-yellow: #fc0;
+  --apple-indigo: #5856d6;
+  --apple-purple: #af52de;
+  --apple-pink: #ff2d55;
+  --apple-teal: #30b0c7;
+
+  // 文本层级
+  --apple-label: #1d1d1f;
+  --apple-label-2: #6e6e73;
+  --apple-label-3: #86868b;
+
+  // 填充、分隔与背景
+  --apple-fill: rgb(120 120 128 / 12%);
+  --apple-fill-2: rgb(120 120 128 / 8%);
+  --apple-fill-hover: rgb(120 120 128 / 20%);
+  --apple-fill-active: rgb(120 120 128 / 28%);
+  --apple-separator: rgb(0 0 0 / 8%);
+  --apple-bg: #f5f5f7;
+  --apple-surface: #fff;
+  --apple-surface-2: #fbfbfd;
+
+  // 材质：半透明 + 背景模糊，表达层级
+  --apple-material: rgb(255 255 255 / 72%);
+  --apple-material-thick: rgb(255 255 255 / 86%);
+  --apple-sidebar: rgb(255 255 255 / 64%);
+  --apple-blur: saturate(180%) blur(20px);
+  --apple-blur-thick: saturate(180%) blur(30px);
+
+  // 阴影：面越大越"厚"
+  --apple-shadow-sm: 0 1px 2px rgb(0 0 0 / 4%), 0 1px 1px rgb(0 0 0 / 2%);
+  --apple-shadow-md: 0 2px 6px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 6%);
+  --apple-shadow-lg: 0 2px 8px rgb(0 0 0 / 6%), 0 16px 40px rgb(0 0 0 / 12%);
+
+  // 圆角
+  --apple-radius-sm: 8px;
+  --apple-radius-md: 12px;
+  --apple-radius-lg: 18px;
+  --apple-radius-xl: 24px;
+
+  // 焦点环
+  --apple-ring: 0 0 0 4px color-mix(in srgb, var(--el-color-primary) 22%, transparent);
+
+  // ---------- 覆盖框架变量 ----------
+  --custom-radius: 1rem !important;
+
+  // 主色跟随设置面板中的"系统主题色"（由 setElementThemeColor 写入根元素行内样式），此处不覆盖
+  --art-primary: var(--el-color-primary);
+  --art-secondary: var(--apple-teal);
+  --art-error: var(--apple-red);
+  --art-danger: var(--apple-red);
+  --art-success: var(--apple-green);
+  --art-warning: var(--apple-orange);
+  --art-info: #8e8e93;
+
+  --art-gray-100: #fafafc;
+  --art-gray-200: #f5f5f7;
+  --art-gray-300: #e8e8ed;
+  --art-gray-400: #d2d2d7;
+  --art-gray-500: #aeaeb2;
+  --art-gray-600: #86868b;
+  --art-gray-700: #6e6e73;
+  --art-gray-800: #424245;
+  --art-gray-900: #1d1d1f;
+
+  --art-card-border: rgb(0 0 0 / 5%);
+  --default-border: #e5e5ea;
+  --default-border-dashed: #d2d2d7;
+  --default-bg-color: var(--apple-bg);
+  --default-box-color: var(--apple-surface);
+  --art-hover-color: var(--apple-fill-2);
+  --art-active-color: var(--apple-fill);
+  --art-el-active-color: var(--apple-fill);
+
+  // ---------- 覆盖 Element Plus 变量（主色及其深浅变体不覆盖，跟随系统主题色） ----------
+  @include el-palette('success', var(--apple-green), #fff);
+  @include el-palette('warning', var(--apple-orange), #fff);
+  @include el-palette('danger', var(--apple-red), #fff);
+  @include el-palette('error', var(--apple-red), #fff);
+  @include el-palette('info', #8e8e93, #fff);
+
+  --el-font-family: var(--apple-font);
+  --el-font-weight-primary: 500 !important;
+  --el-text-color-primary: var(--apple-label);
+  --el-text-color-regular: #3a3a3c;
+  --el-text-color-secondary: var(--apple-label-2);
+  --el-text-color-placeholder: #a1a1a6;
+  --el-text-color-disabled: #c7c7cc;
+  --el-border-color: #d2d2d7;
+  --el-border-color-light: #e5e5ea;
+  --el-border-color-lighter: #ebebf0;
+  --el-border-color-extra-light: #f2f2f7;
+  --el-fill-color: #f2f2f7;
+  --el-fill-color-light: #f5f5f7;
+  --el-fill-color-lighter: #fafafc;
+  --el-fill-color-extra-light: #fbfbfd;
+  --el-fill-color-dark: #e8e8ed;
+  --el-fill-color-darker: #e0e0e5;
+  --el-fill-color-blank: var(--apple-surface);
+  --el-bg-color: var(--apple-surface);
+  --el-bg-color-overlay: var(--apple-surface);
+  --el-bg-color-page: var(--apple-bg);
+  --el-mask-color: rgb(255 255 255 / 80%);
+  --el-overlay-color-lighter: rgb(0 0 0 / 28%);
+  --el-border-radius-base: 10px !important;
+  --el-border-radius-small: 8px !important;
+  --el-border-radius-round: #{$apple-radius-capsule};
+  --el-messagebox-border-radius: 14px !important;
+  --el-popover-border-radius: 12px !important;
+  --el-box-shadow: var(--apple-shadow-lg);
+  --el-box-shadow-light: var(--apple-shadow-lg);
+  --el-box-shadow-lighter: var(--apple-shadow-md);
+  --el-box-shadow-dark: var(--apple-shadow-lg);
+}
+
+// ==================== 设计令牌：深色 ====================
+html[data-ui='apple'].dark {
+  --apple-blue: #0a84ff;
+  --apple-green: #30d158;
+  --apple-red: #ff453a;
+  --apple-orange: #ff9f0a;
+  --apple-yellow: #ffd60a;
+  --apple-indigo: #5e5ce6;
+  --apple-purple: #bf5af2;
+  --apple-pink: #ff375f;
+  --apple-teal: #40c8e0;
+
+  --apple-label: #f5f5f7;
+  --apple-label-2: #a1a1a6;
+  --apple-label-3: #6e6e73;
+
+  --apple-fill: rgb(120 120 128 / 24%);
+  --apple-fill-2: rgb(120 120 128 / 16%);
+  --apple-fill-hover: rgb(120 120 128 / 32%);
+  --apple-fill-active: rgb(120 120 128 / 40%);
+  --apple-separator: rgb(255 255 255 / 10%);
+  --apple-bg: #000;
+  --apple-surface: #1c1c1e;
+  --apple-surface-2: #2c2c2e;
+
+  --apple-material: rgb(28 28 30 / 72%);
+  --apple-material-thick: rgb(44 44 46 / 86%);
+  --apple-sidebar: rgb(28 28 30 / 64%);
+
+  // 深色下阴影不可见，改用发丝描边 + 更深的投影区分层级
+  --apple-shadow-sm: 0 0 0 1px rgb(255 255 255 / 5%);
+  --apple-shadow-md: 0 0 0 1px rgb(255 255 255 / 6%), 0 8px 24px rgb(0 0 0 / 40%);
+  --apple-shadow-lg: 0 0 0 1px rgb(255 255 255 / 8%), 0 16px 40px rgb(0 0 0 / 50%);
+
+  --art-gray-100: #0a0a0b;
+  --art-gray-200: #1c1c1e;
+  --art-gray-300: #2c2c2e;
+  --art-gray-400: #3a3a3c;
+  --art-gray-500: #636366;
+  --art-gray-600: #8e8e93;
+  --art-gray-700: #aeaeb2;
+  --art-gray-800: #d1d1d6;
+  --art-gray-900: #f5f5f7;
+
+  --art-card-border: rgb(255 255 255 / 6%);
+  --default-border: rgb(255 255 255 / 10%);
+  --default-border-dashed: #3a3a3c;
+
+  @include el-palette('success', var(--apple-green), #1c1c1e);
+  @include el-palette('warning', var(--apple-orange), #1c1c1e);
+  @include el-palette('danger', var(--apple-red), #1c1c1e);
+  @include el-palette('error', var(--apple-red), #1c1c1e);
+  @include el-palette('info', #8e8e93, #1c1c1e);
+
+  --el-text-color-primary: var(--apple-label);
+  --el-text-color-regular: rgb(235 235 245 / 86%);
+  --el-text-color-secondary: var(--apple-label-2);
+  --el-text-color-placeholder: #636366;
+  --el-text-color-disabled: #48484a;
+  --el-border-color: #3a3a3c;
+  --el-border-color-light: #38383a;
+  --el-border-color-lighter: #2c2c2e;
+  --el-border-color-extra-light: #242426;
+  --el-fill-color: #2c2c2e;
+  --el-fill-color-light: #242426;
+  --el-fill-color-lighter: #1c1c1e;
+  --el-fill-color-extra-light: #1c1c1e;
+  --el-fill-color-dark: #3a3a3c;
+  --el-fill-color-darker: #48484a;
+  --el-fill-color-blank: #1c1c1e;
+  --el-bg-color: var(--apple-surface);
+  --el-bg-color-overlay: var(--apple-surface-2);
+  --el-bg-color-page: var(--apple-bg);
+  --el-mask-color: rgb(0 0 0 / 80%);
+  --el-overlay-color-lighter: rgb(0 0 0 / 50%);
+}
+
+// ==================== 组件样式 ====================
+html[data-ui='apple'] {
+  // ---------- 字体排版 ----------
+  body {
+    font-family: var(--apple-font);
+    color: var(--apple-label);
+    text-rendering: optimizelegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  // 大字号收紧字距，正文保持默认
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--el-color-primary) 24%, transparent);
+  }
+
+  // ---------- 滚动条 ----------
+  ::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(120 120 128 / 36%) !important;
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(120 120 128 / 52%) !important;
+  }
+
+  // ---------- 顶部导航：半透明材质，内容从下方滚过 ----------
+  // 毛玻璃放在伪元素上：backdrop-filter 会让元素成为 fixed 后代的定位参照，
+  // 直接加在顶部栏上会导致标签页右键菜单等 fixed 浮层错位。
+  // 伪元素 z-index 为 -1，落在 #app-header（sticky + z-index 构成的层叠上下文）底层。
+  #app-header > div {
+    position: relative;
+    background: transparent !important;
+    box-shadow: 0 1px 0 var(--apple-separator);
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      content: '';
+      background: var(--apple-material);
+      -webkit-backdrop-filter: var(--apple-blur);
+      backdrop-filter: var(--apple-blur);
+    }
+  }
+
+  // 工作标签页：选中项使用强调色浅色填充（外层容器 overflow: hidden，不使用外投影）
+  #app-header li.art-card-xs {
+    background: transparent;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+
+    &:hover {
+      background: var(--apple-fill-2);
+    }
+
+    &.activ-tab {
+      font-weight: 500;
+      background: color-mix(in srgb, var(--el-color-primary) 12%, transparent) !important;
+    }
+  }
+
+  // ---------- 侧边栏 ----------
+  .layout-sidebar {
+    border-right-color: var(--apple-separator);
+
+    // 菜单形状对所有菜单风格生效
+    .el-menu-item,
+    .el-sub-menu__title {
+      height: 38px !important;
+      margin-bottom: 2px;
+      line-height: 38px !important;
+      border-radius: var(--apple-radius-sm);
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease !important;
+    }
+
+    .el-menu-item.is-active {
+      font-weight: 500;
+
+      &::before {
+        display: none;
+      }
+    }
+  }
+
+  // 浅色模式下的亮色菜单、深色模式下的菜单：使用侧边栏材质与系统强调色
+  &:not(.dark) .layout-sidebar :is(.menu-left-design, .menu-left-light),
+  &.dark .layout-sidebar .menu-left-dark,
+  &:not(.dark) .layout-sidebar:has(.menu-left-design, .menu-left-light) .dual-menu-left,
+  &.dark .layout-sidebar:has(.menu-left-dark) .dual-menu-left {
+    // 侧边栏背后没有滚动内容，不使用 backdrop-filter，
+    // 避免其成为移动端菜单遮罩（fixed）的定位参照
+    background: var(--apple-sidebar) !important;
+
+    .header {
+      background: transparent !important;
+    }
+
+    .el-menu {
+      --el-menu-bg-color: transparent !important;
+
+      background: transparent !important;
+    }
+
+    .el-sub-menu__title:hover,
+    .el-menu-item:not(.is-active):hover {
+      background: var(--apple-fill) !important;
+    }
+
+    .el-menu-item.is-active {
+      color: var(--el-color-primary) !important;
+      background: color-mix(in srgb, var(--el-color-primary) 12%, transparent) !important;
+    }
+  }
+
+  // 菜单折叠后的悬浮子菜单
+  .el-menu--popup {
+    padding: 6px;
+    border-radius: var(--apple-radius-md);
+    box-shadow: var(--apple-shadow-lg);
+  }
+
+  // ---------- 卡片：跟随设置面板"盒子样式"（data-box-mode 写在根元素上） ----------
+  // 边框模式：发丝描边，无阴影
+  &[data-box-mode='border-mode'] {
+    .el-card,
+    .art-card,
+    .art-card-sm,
+    .page-content,
+    .art-table-card {
+      border-color: var(--art-card-border) !important;
+      box-shadow: none !important;
+    }
+  }
+
+  // 阴影模式：去掉描边，用柔和投影区分层级（深色模式下阴影变量自带发丝描边）
+  &[data-box-mode='shadow-mode'] {
+    .el-card,
+    .art-card,
+    .art-card-sm,
+    .page-content,
+    .art-table-card {
+      border-color: transparent !important;
+      box-shadow: var(--apple-shadow-md) !important;
+    }
+
+    .art-card-xs:not(#app-header li, .context-menu) {
+      border-color: transparent !important;
+      box-shadow: var(--apple-shadow-sm) !important;
+    }
+  }
+
+  .el-card,
+  .art-card-sm,
+  .page-content,
+  .art-table-card {
+    border-radius: 16px !important;
+  }
+
+  .art-card {
+    border-radius: var(--apple-radius-lg) !important;
+  }
+
+  .art-card-xs:not(#app-header li) {
+    border-radius: var(--apple-radius-md) !important;
+  }
+
+  &[data-box-mode='border-mode'] .art-card-xs:not(#app-header li) {
+    border-color: var(--art-card-border) !important;
+  }
+
+  // ---------- 按钮：胶囊形、按下即时反馈 ----------
+  .el-button {
+    font-weight: 500;
+    border-radius: $apple-radius-capsule;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.1s ease-out;
+
+    &:active:not(.is-disabled) {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--apple-ring);
+    }
+
+    &.is-circle {
+      border-radius: 50%;
+    }
+
+    &.is-link,
+    &.is-text {
+      border-radius: var(--apple-radius-sm);
+    }
+  }
+
+  .el-button-group > .el-button {
+    border-radius: 0;
+
+    &:first-child {
+      border-radius: $apple-radius-capsule 0 0 $apple-radius-capsule;
+    }
+
+    &:last-child {
+      border-radius: 0 $apple-radius-capsule $apple-radius-capsule 0;
+    }
+  }
+
+  // 默认按钮：灰色填充、无描边（次要操作）
+  .el-button:not(
+      .el-button--primary,
+      .el-button--success,
+      .el-button--warning,
+      .el-button--danger,
+      .el-button--info,
+      .is-link,
+      .is-text
+    ) {
+    --el-button-text-color: var(--apple-label);
+    --el-button-bg-color: var(--apple-fill);
+    --el-button-border-color: transparent;
+    --el-button-hover-text-color: var(--apple-label);
+    --el-button-hover-bg-color: var(--apple-fill-hover);
+    --el-button-hover-border-color: transparent;
+    --el-button-active-text-color: var(--apple-label);
+    --el-button-active-bg-color: var(--apple-fill-active);
+    --el-button-active-border-color: transparent;
+    --el-button-disabled-bg-color: var(--apple-fill-2);
+    --el-button-disabled-border-color: transparent;
+  }
+
+  // 实色按钮：悬停略提亮、按下略压暗；描边按钮改为浅色着色填充
+  @each $type in primary, success, warning, danger, info {
+    .el-button--#{$type}:not(.is-plain, .is-link, .is-text) {
+      --el-button-hover-bg-color: color-mix(in srgb, var(--el-color-#{$type}) 90%, #fff);
+      --el-button-hover-border-color: var(--el-button-hover-bg-color);
+      --el-button-active-bg-color: color-mix(in srgb, var(--el-color-#{$type}) 88%, #000);
+      --el-button-active-border-color: var(--el-button-active-bg-color);
+    }
+
+    .el-button--#{$type}.is-plain {
+      --el-button-text-color: var(--el-color-#{$type});
+      --el-button-bg-color: color-mix(in srgb, var(--el-color-#{$type}) 12%, transparent);
+      --el-button-border-color: transparent;
+      --el-button-hover-text-color: var(--el-color-#{$type});
+      --el-button-hover-bg-color: color-mix(in srgb, var(--el-color-#{$type}) 20%, transparent);
+      --el-button-hover-border-color: transparent;
+      --el-button-active-text-color: var(--el-color-#{$type});
+      --el-button-active-bg-color: color-mix(in srgb, var(--el-color-#{$type}) 26%, transparent);
+      --el-button-active-border-color: transparent;
+    }
+  }
+
+  // ---------- 输入框 ----------
+  .el-input__wrapper,
+  .el-textarea__inner,
+  .el-select__wrapper,
+  .el-input-number,
+  .el-date-editor.el-input__wrapper {
+    border-radius: 10px;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .el-input__wrapper.is-focus,
+  .el-select__wrapper.is-focused,
+  .el-textarea__inner:focus {
+    box-shadow:
+      0 0 0 1px var(--el-color-primary) inset,
+      var(--apple-ring) !important;
+  }
+
+  .el-form-item.is-error {
+    .el-input__wrapper.is-focus,
+    .el-select__wrapper.is-focused,
+    .el-textarea__inner:focus {
+      box-shadow:
+        0 0 0 1px var(--el-color-danger) inset,
+        0 0 0 4px color-mix(in srgb, var(--el-color-danger) 20%, transparent) !important;
+    }
+  }
+
+  .el-input-group__append,
+  .el-input-group__prepend {
+    background-color: var(--apple-fill-2);
+  }
+
+  .el-input-group--append .el-input__wrapper {
+    border-radius: 10px 0 0 10px;
+  }
+
+  .el-input-group__append {
+    border-radius: 0 10px 10px 0;
+  }
+
+  .el-form-item__label {
+    font-weight: 500;
+    color: var(--el-text-color-regular);
+  }
+
+  .el-form-item__error {
+    padding-top: 4px;
+  }
+
+  // ---------- 开关：iOS 比例、系统绿、按下滑块拉伸 ----------
+  .el-switch {
+    --el-switch-on-color: var(--apple-green);
+    --el-switch-off-color: var(--apple-fill);
+  }
+
+  .el-switch:not(.el-switch--small, .el-switch--large) {
+    .el-switch__core {
+      min-width: 42px;
+      height: 26px;
+      border-radius: 13px;
+
+      .el-switch__inner {
+        height: 22px;
+        padding: 0 6px 0 24px;
+      }
+
+      .el-switch__action {
+        width: 22px;
+        height: 22px;
+        box-shadow:
+          0 2px 4px rgb(0 0 0 / 18%),
+          0 0 0 0.5px rgb(0 0 0 / 4%);
+      }
+    }
+
+    &.is-checked .el-switch__core {
+      .el-switch__inner {
+        padding: 0 24px 0 6px;
+      }
+
+      .el-switch__action {
+        left: calc(100% - 23px);
+      }
+    }
+
+    &:not(.is-disabled):active .el-switch__core .el-switch__action {
+      width: 27px;
+    }
+
+    &.is-checked:not(.is-disabled):active .el-switch__core .el-switch__action {
+      left: calc(100% - 28px);
+    }
+  }
+
+  .el-switch__core .el-switch__action {
+    transition:
+      left 0.3s $apple-ease,
+      width 0.2s $apple-ease;
+  }
+
+  // ---------- 分段控件 ----------
+  .el-segmented {
+    --el-segmented-bg-color: var(--apple-fill);
+    --el-segmented-color: var(--apple-label);
+    --el-segmented-item-selected-bg-color: var(--apple-surface);
+    --el-segmented-item-selected-color: var(--apple-label);
+    --el-segmented-item-hover-bg-color: transparent;
+    --el-segmented-item-hover-color: var(--apple-label);
+    --el-segmented-item-active-bg-color: transparent;
+    --el-segmented-padding: 2px;
+
+    border-radius: 9px;
+
+    .el-segmented__item,
+    .el-segmented__item-selected {
+      border-radius: 7px;
+    }
+
+    .el-segmented__item {
+      font-weight: 500;
+    }
+
+    .el-segmented__item-selected {
+      box-shadow:
+        0 3px 8px rgb(0 0 0 / 12%),
+        0 3px 1px rgb(0 0 0 / 4%);
+      transition-timing-function: $apple-ease;
+    }
+  }
+
+  &.dark .el-segmented {
+    --el-segmented-item-selected-bg-color: #636366;
+  }
+
+  // 单选按钮组同样呈现为分段控件
+  .el-radio-group:has(> .el-radio-button) {
+    padding: 2px;
+    background: var(--apple-fill);
+    border-radius: 9px;
+  }
+
+  .el-radio-button {
+    --el-radio-button-checked-bg-color: var(--apple-surface);
+    --el-radio-button-checked-text-color: var(--apple-label);
+    --el-radio-button-checked-border-color: transparent;
+
+    .el-radio-button__inner {
+      font-weight: 500;
+      background: transparent;
+      border: 0 !important;
+      border-radius: 7px !important;
+      box-shadow: none !important;
+      transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .el-radio-button__original-radio:checked + .el-radio-button__inner {
+      box-shadow:
+        0 3px 8px rgb(0 0 0 / 12%),
+        0 3px 1px rgb(0 0 0 / 4%) !important;
+    }
+  }
+
+  &.dark .el-radio-button {
+    --el-radio-button-checked-bg-color: #636366;
+  }
+
+  .el-radio-button--default .el-radio-button__inner {
+    padding: 8px 16px !important;
+  }
+
+  .el-checkbox__inner {
+    border-radius: 5px;
+  }
+
+  // ---------- 标签、表格、分页 ----------
+  .el-tag {
+    font-weight: 500;
+    border-color: transparent;
+    border-radius: 6px;
+  }
+
+  .el-table {
+    --el-table-border-color: var(--apple-separator);
+    --el-table-header-text-color: var(--apple-label-2);
+    --el-table-row-hover-bg-color: var(--apple-fill-2);
+    --el-table-current-row-bg-color: color-mix(in srgb, var(--el-color-primary) 8%, transparent);
+
+    th.el-table__cell {
+      font-weight: 500;
+    }
+  }
+
+  .el-pagination.is-background {
+    .btn-next,
+    .btn-prev,
+    .el-pager li {
+      border-radius: var(--apple-radius-sm);
+    }
+  }
+
+  // ---------- 弹窗：遮罩压暗聚焦，面板从下方轻微放大进入 ----------
+  .el-overlay:not(.setting-modal) {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .el-dialog {
+    padding: 24px;
+    background: var(--el-bg-color-overlay);
+    border-radius: 20px !important;
+    box-shadow: var(--apple-shadow-lg);
+  }
+
+  // 内边距加大后，同步修正带分隔线弹窗的线条宽度
+  .el-dialog.el-dialog-border .el-dialog__body {
+    &::before,
+    &::after {
+      left: -24px;
+      width: calc(100% + 48px);
+      background-color: var(--apple-separator);
+    }
+  }
+
+  .el-dialog__title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  // 关闭按钮：只在内层图标上绘制圆形底色。
+  // el-ui.scss 已给内层图标设置了方形悬停底色，外层按钮保持透明，避免出现两层
+  .el-dialog__headerbtn,
+  .el-message-box__headerbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+
+  .el-dialog__headerbtn {
+    top: 18px;
+    right: 18px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .el-dialog__headerbtn .el-dialog__close,
+  .el-message-box__headerbtn .el-message-box__close,
+  .el-drawer__close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    color: var(--apple-label-2) !important;
+    background: var(--apple-fill) !important;
+    border-radius: 50%;
+    transition:
+      background-color 0.2s ease,
+      transform 0.1s ease-out;
+
+    &:hover {
+      color: var(--apple-label) !important;
+      background: var(--apple-fill-hover) !important;
+    }
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+
+  .el-drawer__close-btn .el-icon {
+    font-size: 14px;
+    color: inherit;
+  }
+
+  .dialog-fade-enter-active .el-overlay-dialog,
+  .dialog-fade-leave-active .el-overlay-dialog {
+    animation: none;
+  }
+
+  .dialog-fade-enter-active .el-dialog {
+    animation: apple-dialog-in 0.3s $apple-ease both;
+  }
+
+  .dialog-fade-leave-active .el-dialog {
+    animation: apple-dialog-out 0.2s ease-in both;
+  }
+
+  // 抽屉：靠边一侧保持直角，打开的一侧为大圆角
+  .el-drawer {
+    box-shadow: var(--apple-shadow-lg);
+
+    &.rtl {
+      border-radius: 20px 0 0 20px;
+    }
+
+    &.ltr {
+      border-radius: 0 20px 20px 0;
+    }
+
+    &.btt {
+      border-radius: 20px 20px 0 0;
+    }
+
+    &.ttb {
+      border-radius: 0 0 20px 20px;
+    }
+  }
+
+  .el-drawer__title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--apple-label);
+  }
+
+  .el-message-box {
+    padding: 20px;
+    border: 0;
+    box-shadow: var(--apple-shadow-lg);
+  }
+
+  .el-message-box__title {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  // 轻提示：胶囊形半透明材质
+  .el-message {
+    padding: 10px 18px;
+    background: var(--apple-material-thick) !important;
+    border-radius: $apple-radius-capsule;
+    box-shadow: var(--apple-shadow-lg) !important;
+    -webkit-backdrop-filter: var(--apple-blur);
+    backdrop-filter: var(--apple-blur);
+
+    .el-message__content {
+      color: var(--apple-label);
+    }
+  }
+
+  .el-notification {
+    background: var(--apple-material-thick);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: var(--apple-shadow-lg);
+    -webkit-backdrop-filter: var(--apple-blur);
+    backdrop-filter: var(--apple-blur);
+  }
+
+  // ---------- 菜单、下拉、气泡：浮层材质 ----------
+  .el-popper.is-light {
+    background: var(--apple-material-thick) !important;
+    border: 1px solid var(--apple-separator) !important;
+    border-radius: var(--apple-radius-md) !important;
+    box-shadow: var(--apple-shadow-lg) !important;
+    -webkit-backdrop-filter: var(--apple-blur-thick);
+    backdrop-filter: var(--apple-blur-thick);
+
+    .el-popper__arrow {
+      display: none;
+    }
+
+    .el-picker-panel {
+      background: transparent;
+    }
+  }
+
+  .el-popper.is-dark {
+    padding: 6px 10px;
+    font-size: 12px;
+    background: rgb(29 29 31 / 92%);
+    border: 0;
+    border-radius: var(--apple-radius-sm);
+
+    .el-popper__arrow {
+      display: none;
+    }
+  }
+
+  .el-dropdown-menu,
+  .el-select-dropdown,
+  .el-cascader-menu {
+    background: transparent !important;
+  }
+
+  .el-dropdown-menu {
+    padding: 6px !important;
+
+    .el-dropdown-menu__item {
+      gap: 8px;
+      padding: 7px 12px !important;
+      border-radius: 6px !important;
+
+      // 与 macOS 菜单一致：悬停项使用强调色高亮
+      &:hover:not(.is-disabled),
+      &:focus:not(.is-disabled) {
+        color: #fff !important;
+        background-color: var(--el-color-primary) !important;
+      }
+    }
+
+    .el-dropdown-menu__item--divided {
+      border-top-color: var(--apple-separator);
+    }
+  }
+
+  .el-select-dropdown__list {
+    padding: 6px;
+  }
+
+  .el-select-dropdown__item {
+    border-radius: 6px;
+
+    &.is-hovering {
+      background-color: var(--apple-fill);
+    }
+
+    &.is-selected {
+      font-weight: 500;
+    }
+  }
+}
+
+@keyframes apple-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+@keyframes apple-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+// ==================== 无障碍偏好 ====================
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui='apple'] {
+    .el-button:active,
+    .el-dialog__close:active,
+    .el-message-box__close:active,
+    .el-drawer__close-btn:active {
+      transform: none !important;
+    }
+
+    .dialog-fade-enter-active .el-dialog {
+      animation: apple-fade-in 0.2s ease both;
+    }
+
+    .dialog-fade-leave-active .el-dialog {
+      animation: apple-fade-out 0.15s ease both;
+    }
+  }
+
+  html.ui-switching::view-transition-new(root) {
+    animation-duration: 0.2s !important;
+  }
+}
+
+@keyframes apple-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes apple-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+// 降低透明度：材质改为实色，去掉模糊
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ui='apple'] {
+    --apple-material: var(--apple-surface);
+    --apple-material-thick: var(--apple-surface);
+    --apple-sidebar: var(--apple-surface);
+    --apple-blur: none;
+    --apple-blur-thick: none;
+
+    .el-overlay {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+// 增强对比度：加深分隔线与描边
+@media (prefers-contrast: more) {
+  html[data-ui='apple'] {
+    --apple-separator: rgb(0 0 0 / 28%);
+    --art-card-border: rgb(0 0 0 / 24%);
+    --apple-label-2: #3a3a3c;
+  }
+
+  html[data-ui='apple'].dark {
+    --apple-separator: rgb(255 255 255 / 32%);
+    --art-card-border: rgb(255 255 255 / 28%);
+    --apple-label-2: #d1d1d6;
+  }
+}

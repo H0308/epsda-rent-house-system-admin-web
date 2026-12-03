@@ -1,0 +1,101 @@
+/**
+ * useHeaderBar - 顶部栏功能管理
+ *
+ * @module useHeaderBar
+ */
+
+import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useSettingStore } from '@/store/modules/setting'
+import { headerBarConfig } from '@/config/modules/headerBar'
+import { HeaderBarFeatureConfig } from '@/types'
+
+export function useHeaderBar() {
+  const settingStore = useSettingStore()
+
+  const headerBarConfigRef = computed<HeaderBarFeatureConfig>(() => headerBarConfig)
+  const { showMenuButton, showRefreshButton, showCrumbs } = storeToRefs(settingStore)
+
+  const isFeatureEnabled = (feature: keyof HeaderBarFeatureConfig): boolean => {
+    return headerBarConfigRef.value[feature]?.enabled ?? false
+  }
+
+  const getFeatureConfig = (feature: keyof HeaderBarFeatureConfig) => {
+    return headerBarConfigRef.value[feature]
+  }
+
+  const shouldShowMenuButton = computed(() => {
+    return isFeatureEnabled('menuButton') && showMenuButton.value
+  })
+
+  const shouldShowRefreshButton = computed(() => {
+    return isFeatureEnabled('refreshButton') && showRefreshButton.value
+  })
+
+  const shouldShowFastEnter = computed(() => {
+    return isFeatureEnabled('fastEnter')
+  })
+
+  const shouldShowBreadcrumb = computed(() => {
+    return isFeatureEnabled('breadcrumb') && showCrumbs.value
+  })
+
+  const shouldShowGlobalSearch = computed(() => {
+    return isFeatureEnabled('globalSearch')
+  })
+
+  const shouldShowFullscreen = computed(() => {
+    return isFeatureEnabled('fullscreen')
+  })
+
+  const shouldShowNotification = computed(() => {
+    return isFeatureEnabled('notification')
+  })
+
+  const shouldShowChat = computed(() => {
+    return isFeatureEnabled('chat')
+  })
+
+  const shouldShowLanguage = computed(() => {
+    return isFeatureEnabled('language')
+  })
+
+  const shouldShowSettings = computed(() => {
+    return isFeatureEnabled('settings')
+  })
+
+  const shouldShowThemeToggle = computed(() => {
+    return isFeatureEnabled('themeToggle')
+  })
+
+  const getEnabledFeatures = (): (keyof HeaderBarFeatureConfig)[] => {
+    return Object.keys(headerBarConfigRef.value).filter(
+      (key) => headerBarConfigRef.value[key as keyof HeaderBarFeatureConfig]?.enabled
+    ) as (keyof HeaderBarFeatureConfig)[]
+  }
+
+  const getDisabledFeatures = (): (keyof HeaderBarFeatureConfig)[] => {
+    return Object.keys(headerBarConfigRef.value).filter(
+      (key) => !headerBarConfigRef.value[key as keyof HeaderBarFeatureConfig]?.enabled
+    ) as (keyof HeaderBarFeatureConfig)[]
+  }
+
+  return {
+    headerBarConfig: headerBarConfigRef,
+    shouldShowMenuButton,
+    shouldShowRefreshButton,
+    shouldShowFastEnter,
+    shouldShowBreadcrumb,
+    shouldShowGlobalSearch,
+    shouldShowFullscreen,
+    shouldShowNotification,
+    shouldShowChat,
+    shouldShowLanguage,
+    shouldShowSettings,
+    shouldShowThemeToggle,
+    isFeatureEnabled,
+    getFeatureConfig,
+    getEnabledFeatures,
+    getDisabledFeatures
+  }
+}
